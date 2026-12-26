@@ -9,6 +9,7 @@ import { Navegacao, paginaAtual, type Pagina } from './Navegacao';
 import { Cartoes } from './Cartoes';
 import { Relatorios } from './Relatorios';
 import { Conta } from './Conta';
+import { Admin } from './Admin';
 import { useAuth } from '../auth/AuthContext';
 import { carregarDadosNuvem, salvarDadosNuvem } from '../lib/firestoreSync';
 import type { Fatura } from '../domain/cartoes';
@@ -96,7 +97,7 @@ function Icone({ nome, tamanho = 20 }: { nome: 'sol' | 'lua' | 'mais' | 'lista';
 }
 
 export function App() {
-  const { user, loading } = useAuth();
+  const { user, loading, isAdmin } = useAuth();
   const [tema, setTema] = useState<Tema>(lerTema);
   const [pagina, setPagina] = useState<Pagina>(paginaAtual);
 
@@ -287,7 +288,7 @@ export function App() {
             <span className="simbolo" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M8 22V16M16 22V11M24 22V6" stroke="currentColor" strokeWidth="4" strokeLinecap="round" /></svg></span>
             <span>Finan<span className="marca-destaque">Certo</span></span>
           </div>
-          {user && <Navegacao atual={pagina} />}
+          {user && <Navegacao atual={pagina} isAdmin={isAdmin} />}
           <button
             className="alternar"
             type="button"
@@ -314,6 +315,7 @@ export function App() {
             {pagina === 'cartoes' && <Cartoes dados={normalizarCartoes(cartoes)} atualizar={setCartoes} lancamentos={lancamentos} pagar={pagarFatura} />}
             {pagina === 'relatorios' && <Relatorios lancamentos={lancamentos} />}
             {pagina === 'conta' && <Conta />}
+                      {pagina === 'admin' && <Admin />}
           </>
         )}
       </main>
