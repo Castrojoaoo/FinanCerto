@@ -262,3 +262,11 @@
   .conta-pagina .conta-apresentacao { padding: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { .conta-abas button { transition: none; } }
+.admin-painel { padding: 1.25rem; }
+.admin-cabecalho { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.admin-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.admin-usuario { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .85rem 1rem; border: 1px solid #00000014; border-radius: 14px; flex-wrap: wrap; }
+.admin-info { display: grid; gap: .2rem; }
+.admin-info span { opacity: .75; font-size: .9rem; }
+.admin-acoes { display: flex; gap: .5rem; }
+.admin-remover { color: #b3261e; }
