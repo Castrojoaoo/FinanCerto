@@ -7,11 +7,13 @@ import {
   type User,
 } from "firebase/auth";
 import { auth } from "../lib/firebase";
+import { registrarPerfil } from "../lib/usuarios";
 
 type AuthContextValue = {
   user: User | null;
   loading: boolean;
   isAdmin: boolean;
+  acessoBloqueado: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -24,11 +26,29 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [acessoBloqueado, setAcessoBloqueado] = useState(false);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      setLoading(false);
+      if (!currentUser?.email) {
+        setUser(null);
+        setLoading(false);
+        return;
+      }
+      const ehAdmin = currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+      registrarPerfil(currentUser.uid, currentUser.email)
+        .then((bloqueado) => {
+          if (bloqueado && !ehAdmin) {
+            setAcessoBloqueado(true);
+            setUser(null);
+            void signOut(auth);
+          } else {
+            setAcessoBloqueado(false);
+            setUser(currentUser);
+          }
+        })
+        .catch(() => setUser(currentUser))
+        .finally(() => setLoading(false));
     });
     return unsubscribe;
   }, []);
@@ -48,7 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const isAdmin = user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
 
   return (
-    <AuthContext.Provider value={{ user, loading, isAdmin, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, isAdmin, acessoBloqueado, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );
