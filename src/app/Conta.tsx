@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useAuth } from "../auth/AuthContext";
 
 export function Conta() {
-  const { user, loading, isAdmin, login, register, logout } = useAuth();
+  const { user, loading, isAdmin, acessoBloqueado, login, register, logout } = useAuth();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -61,6 +61,7 @@ export function Conta() {
         </button>
       </div>
       <h2>{mode === "login" ? "Acessar conta" : "Nova conta"}</h2>
+        {acessoBloqueado && <p className="erro" role="alert">Seu acesso ao FinanCerto foi bloqueado pelo administrador.</p>}
       <p className="estado-texto">{mode === "login" ? "Informe seus dados para continuar." : "Preencha os campos para criar sua conta."}</p>
       <form className="campos-conta" onSubmit={(e) => void handleSubmit(e)}>
         <label>
